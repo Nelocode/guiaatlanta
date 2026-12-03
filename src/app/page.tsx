@@ -11,6 +11,8 @@ import { PricingSection } from '@/components/home/PricingSection';
 import { GlobalModals } from '@/components/layout/GlobalModals';
 import { prisma } from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
   const categories = await prisma.category.findMany();
   const featuredListings = await prisma.listing.findMany({

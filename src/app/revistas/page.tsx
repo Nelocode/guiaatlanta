@@ -8,6 +8,8 @@ export const metadata = {
   title: 'Revistas Digitales | La Guía Atlanta',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function MagazinesPage() {
   const magazines = await prisma.magazine.findMany({
     where: { isActive: true },
