@@ -9,7 +9,7 @@ COPY package*.json ./
 COPY prisma ./prisma
 
 # Install dependencies
-RUN npm install
+RUN npm ci --no-audit --no-fund
 
 # Copy source code
 COPY . .
@@ -24,7 +24,7 @@ ENV NEXTAUTH_SECRET=$NEXTAUTH_SECRET
 ARG NEXTAUTH_URL
 ENV NEXTAUTH_URL=$NEXTAUTH_URL
 
-ENV NODE_OPTIONS="--max-old-space-size=2048"
+ENV NODE_OPTIONS="--max-old-space-size=1024"
 
 # Build Next.js application
 RUN npm run build
