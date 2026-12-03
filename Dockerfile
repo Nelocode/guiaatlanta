@@ -9,7 +9,7 @@ COPY package*.json ./
 COPY prisma ./prisma
 
 # Install dependencies
-RUN npm ci --no-audit --no-fund
+RUN NODE_OPTIONS="--max-old-space-size=1024" npm install --no-audit --no-fund --prefer-offline
 
 # Copy source code
 COPY . .
