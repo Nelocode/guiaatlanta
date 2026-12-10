@@ -45,6 +45,7 @@ export const Navbar: React.FC = () => {
           <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-gray-700">
             <Link href="/#destacados" className="hover:text-[#522B8B] transition">Destacados</Link>
             <Link href="/#categorias" className="hover:text-[#522B8B] transition">Categorías</Link>
+            <Link href="/#planes" className="hover:text-[#522B8B] transition">Paquetes</Link>
             <Link href="/revistas" className="hover:text-[#522B8B] transition font-bold text-[#008753]">Revistas Digitales</Link>
           </nav>
         </div>
@@ -104,6 +105,7 @@ export const Navbar: React.FC = () => {
           <nav className="flex flex-col gap-3 font-semibold text-gray-700 pt-2">
             <Link href="/#destacados" onClick={() => setMobileMenuOpen(false)} className="py-2 border-b border-gray-100">Destacados</Link>
             <Link href="/#categorias" onClick={() => setMobileMenuOpen(false)} className="py-2 border-b border-gray-100">Categorías</Link>
+            <Link href="/#planes" onClick={() => setMobileMenuOpen(false)} className="py-2 border-b border-gray-100">Paquetes</Link>
             <Link href="/revistas" onClick={() => setMobileMenuOpen(false)} className="py-2 border-b border-gray-100">Revistas Digitales</Link>
             
             {session ? (

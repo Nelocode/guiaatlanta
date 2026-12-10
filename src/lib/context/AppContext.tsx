@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Listing, CategoryId, AtlantaZoneId, User, ClaimRequest, Review, PlatformMetrics } from '../types';
 import { INITIAL_LISTINGS } from '../data/listings';
 import { INITIAL_REVIEWS } from '../data/reviews';
+import { CartPackageItem, PackageBilling, PackageItem } from '../data/packages';
 
 type ActiveViewMode = 'public' | 'admin' | 'merchant' | 'user';
 
@@ -45,6 +46,15 @@ interface AppContextType {
   
   // Platform Metrics
   platformMetrics: PlatformMetrics;
+
+  // WhatsOrder Package Cart
+  orderCart: CartPackageItem[];
+  isOrderDrawerOpen: boolean;
+  setIsOrderDrawerOpen: (open: boolean) => void;
+  addToOrderCart: (pkg: PackageItem, billing?: PackageBilling, quantity?: number) => void;
+  updateOrderItemQuantity: (pkgId: string, billing: PackageBilling, delta: number) => void;
+  removeFromOrderCart: (pkgId: string, billing: PackageBilling) => void;
+  clearOrderCart: () => void;
 }
 
 const DEFAULT_USER: User = {
@@ -77,6 +87,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAddListingOpen, setIsAddListingOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
+
+  // WhatsOrder Package Cart
+  const [orderCart, setOrderCart] = useState<CartPackageItem[]>([]);
+  const [isOrderDrawerOpen, setIsOrderDrawerOpen] = useState(false);
+
+  const addToOrderCart = (pkg: PackageItem, billing: PackageBilling = 'monthly', quantity: number = 1) => {
+    const resolvedBilling: PackageBilling = pkg.category === 'addon' ? 'one-time' : billing;
+    setOrderCart(prev => {
+      const existingIndex = prev.findIndex(
+        item => item.pkg.id === pkg.id && item.billing === resolvedBilling
+      );
+      if (existingIndex > -1) {
+        const updated = [...prev];
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + quantity,
+        };
+        return updated;
+      }
+      return [...prev, { pkg, billing: resolvedBilling, quantity }];
+    });
+  };
+
+  const updateOrderItemQuantity = (pkgId: string, billing: PackageBilling, delta: number) => {
+    setOrderCart(prev =>
+      prev
+        .map(item =>
+          item.pkg.id === pkgId && item.billing === billing
+            ? { ...item, quantity: item.quantity + delta }
+            : item
+        )
+        .filter(item => item.quantity > 0)
+    );
+  };
+
+  const removeFromOrderCart = (pkgId: string, billing: PackageBilling) => {
+    setOrderCart(prev => prev.filter(item => !(item.pkg.id === pkgId && item.billing === billing)));
+  };
+
+  const clearOrderCart = () => setOrderCart([]);
 
   // Claims
   const [claims, setClaims] = useState<ClaimRequest[]>([
@@ -221,6 +271,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         submitClaimRequest,
         updateClaimStatus,
         platformMetrics,
+        orderCart,
+        isOrderDrawerOpen,
+        setIsOrderDrawerOpen,
+        addToOrderCart,
+        updateOrderItemQuantity,
+        removeFromOrderCart,
+        clearOrderCart,
       }}
     >
       {children}
